@@ -401,7 +401,7 @@ reading_progress:
   # Available values: left | right
   start_at: right
   # Available values: top | bottom
-  position: bottom
+  position: top
   reversed: false
   color: "#37c6c0"
   height: 5px
