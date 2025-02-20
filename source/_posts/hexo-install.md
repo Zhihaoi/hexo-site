@@ -134,7 +134,7 @@ symbols_count_time:
 
 文章加密，修改`hexo-site/themes/next/_config.yml`文件，可以查看这篇文章[hexo-blog-encrypt](https://www.itfanr.cc/2021/04/16/hexo-blog-article-encryption/)。
 
-可以继续参考这篇文章[hexo NexT配置](https://theme-next.js.org/docs/getting-started/)和这篇文章[blog.rexking6](https://blog.rexking6.top/2021/07/10/hexo%E5%8D%87%E7%BA%A7/)，修改`hexo-site/themes/next/_config.yml`文件相关配置。
+可以继续参考这篇文章[hexo next配置](https://theme-next.js.org/docs/getting-started/)和这篇文章[blog.rexking6](https://blog.rexking6.top/2021/07/10/hexo%E5%8D%87%E7%BA%A7/)，修改`hexo-site/themes/next/_config.yml`文件相关配置。
 
 其中增加数学公式支持，修改`hexo-site/themes/next/_config.yml`文件
 ```yaml
