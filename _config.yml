@@ -119,5 +119,13 @@ leancloud_counter_security:
   enable_sync: true
   app_id: ezZKWRT1SAbSDgPNYVnjmWyK-MdYXbMMI
   app_key: vFzMnDk9DzUcBn4GjaVu2oXY
-  username: Zhihao Zhang # Will be asked while deploying if is left blank
-  password: Zhang_leancloud_9958 # Recommmended to be left blank. Will be asked while deploying if is left blank
+  # username: "Zhihao Zhang" # Will be asked while deploying if is left blank
+  # password: "Zhang_leancloud_9958" # Recommmended to be left blank. Will be asked while deploying if is left blank
+
+# RSS
+feed:
+  type: rss2
+  path: rss2.xml
+  limit: 5
+  hub:
+  content: 'true'
