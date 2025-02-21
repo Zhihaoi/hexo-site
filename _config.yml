@@ -113,3 +113,11 @@ encrypt: # hexo-blog-encrypt
   tags:
   - {name: private, password: blog_zzh9958}
   wrong_pass_message: 抱歉，您输入的密码错误，请检查后重新输入。
+
+# leanCloud Counter
+leancloud_counter_security:
+  enable_sync: true
+  app_id: ezZKWRT1SAbSDgPNYVnjmWyK-MdYXbMMI
+  app_key: vFzMnDk9DzUcBn4GjaVu2oXY
+  username: Zhihao Zhang # Will be asked while deploying if is left blank
+  password: Zhang_leancloud_9958 # Recommmended to be left blank. Will be asked while deploying if is left blank

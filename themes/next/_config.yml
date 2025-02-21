@@ -795,7 +795,7 @@ growingio_analytics: # <project_id>
 
 # Cloudflare Web Analytics
 # See: https://www.cloudflare.com/web-analytics/
-cloudflare_analytics:
+cloudflare_analytics: 1b84757c371744c6a1307889fc937c3f
 
 # Microsoft Clarity Analytics
 # See: https://clarity.microsoft.com/
@@ -826,9 +826,9 @@ plausible:
 # Show number of visitors of each article.
 # You can visit https://www.leancloud.cn to get AppID and AppKey.
 leancloud_visitors:
-  enable: false
-  app_id: # <your app id>
-  app_key: # <your app key>
+  enable: true
+  app_id: ezZKWRT1SAbSDgPNYVnjmWyK-MdYXbMMI
+  app_key: vFzMnDk9DzUcBn4GjaVu2oXY
   # Required for apps from CN region
   server_url: # <your server url>
   # Dependencies: https://github.com/theme-next/hexo-leancloud-counter-security

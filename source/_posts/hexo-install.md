@@ -20,7 +20,7 @@ sudo apt-get install -y nodejs
 # 安装hexo
 sudo npm install -g hexo
 # 安装相关插件
-sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb
+sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb hexo-leancloud-counter-security
 ```
 
 建立一个文件夹，然后初始化hexo
