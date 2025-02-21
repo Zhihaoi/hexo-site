@@ -1,9 +1,8 @@
 ---
-title: 大语言模型应用平台
+title: 大模型应用平台
 date: 2025-02-21 14:34:08
 tags:
     - LLM
-password: 123456
 categories: LLM
 ---
 
