@@ -15,20 +15,23 @@ curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
 sudo apt-get install -y nodejs
 ```
 
-安装一些包：
+安装hexo：
 ```bash
 # 安装hexo
 sudo npm install -g hexo
-# 安装相关插件
-sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb hexo-leancloud-counter-security
+
 ```
+
+## 初始化hexo
 
 建立一个文件夹，然后初始化hexo
 ```bash
 mkdir hexo-site && cd hexo-site
 hexo init
 
-sudo npm install
+# 安装相关插件
+sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb hexo-leancloud-counter-security
+# sudo npm install
 
 hexo clean
 hexo generate
@@ -48,6 +51,7 @@ deploy:
 hexo deploy
 ```
 
+## 更换主题
 可以更换主题，例如[`hexo-theme-next`](https://github.com/next-theme/hexo-theme-next)
 ```bash
 # 在hexo-site目录下
@@ -65,6 +69,8 @@ hexo clean
 hexo generate
 hexo deploy
 ```
+
+## 增加菜单栏
 
 可以继续更改`hexo-site/themes/next/_config.yml`文件，增加菜单栏
 ```yaml
@@ -96,11 +102,15 @@ type: "tags"
 ---
 ```
 
+## 增加文章
+
 也可以生成post
 ```bash
 hexo new "Hello World"
 ```
 并在`hexo-site/source/_posts/`目录下编辑相关文件。
+
+## 主页显示摘要
 
 文章在主页显示摘要，修改`hexo-site/themes/next/_config.yml`文件
 ```yaml
@@ -114,15 +124,7 @@ read_more_btn: true
 
 并在文章中使用`<!-- more -->`来分割文章。
 
-可以继续更改`hexo-site/_config.yml`文件
-```yaml
-# 修改title
-title: Hexo
-# 修改language
-language: zh-CN
-# 修改url
-url: http://example.com
-```
+## 字数和阅读时间统计
 
 增加文章字数和阅读时间统计，修改`hexo-site/themes/next/_config.yml`文件
 ```yaml
@@ -132,7 +134,21 @@ symbols_count_time:
   item_text_total: false
 ```
 
+## 文章加密
+
 文章加密，修改`hexo-site/themes/next/_config.yml`文件，可以查看这篇文章[hexo-blog-encrypt](https://www.itfanr.cc/2021/04/16/hexo-blog-article-encryption/)。
+
+## 其他相关配置
+
+可以继续更改`hexo-site/_config.yml`文件
+```yaml
+# 修改title
+title: Hexo
+# 修改language
+language: zh-CN
+# 修改url
+url: http://example.com
+```
 
 可以继续参考这篇文章[hexo next配置](https://theme-next.js.org/docs/getting-started/)和这篇文章[blog.rexking6](https://blog.rexking6.top/2021/07/10/hexo%E5%8D%87%E7%BA%A7/)，修改`hexo-site/themes/next/_config.yml`文件相关配置。
 
@@ -145,6 +161,8 @@ math:
     # Available values: none | ams | all
     tags: ams
 ```
+
+## 图床
 
 可以使用阿里云OSS和[PicGO](https://github.com/Molunerfinn/PicGo)搭建图床。
 
