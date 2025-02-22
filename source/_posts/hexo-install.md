@@ -30,7 +30,7 @@ mkdir hexo-site && cd hexo-site
 hexo init
 
 # 安装相关插件
-sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb hexo-leancloud-counter-security
+sudo npm install hexo-word-counter hexo-blog-encrypt hexo-filter-mathjax hexo-deployer-git hexo-generator-searchdb
 # sudo npm install
 
 hexo clean
