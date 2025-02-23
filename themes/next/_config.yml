@@ -157,6 +157,7 @@ site_state: true
 # Key is the link label showing to end users.
 # Value before `||` delimiter is the target permalink, value after `||` delimiter is the name of Font Awesome icon.
 social:
+  RSS: /rss2.xml || fa fa-rss
   GitHub: https://github.com/zhihaoi || fab fa-github
   E-Mail: zhihaoz@stu.xmu.edu.cn || fa fa-envelope
   #Weibo: https://weibo.com/yourname || fab fa-weibo
@@ -166,7 +167,6 @@ social:
   #YouTube: https://youtube.com/yourname || fab fa-youtube
   #Instagram: https://instagram.com/yourname || fab fa-instagram
   #Skype: skype:yourname?call|chat || fab fa-skype
-  RSS: /rss2.xml || fa fa-rss
 
 social_icons:
   enable: true
