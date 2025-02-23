@@ -5,9 +5,10 @@ tags:
     - hexo
 ---
 
-# Hexo安装和配置
-
+......
 <!-- more -->
+
+# Hexo安装和配置
 
 首先安装nodejs
 ```bash
