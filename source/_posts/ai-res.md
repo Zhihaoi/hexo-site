@@ -24,6 +24,8 @@ categories: LLM
 
 7. **DeepSeek官方** [链接](https://chat.deepseek.com/)，支持DeepSeek等模型，支持深度思考、联网搜索等功能，目前使用人数较多，经常遇到“服务器繁忙，请稍后再试。”的情况。
 
+8. **阶跃星辰跃问** [链接](https://yuewen.cn/chats)，支持Step-2、DeepSeek等模型，支持深度思考、联网搜索等功能。
+
 GPT、Claude、Gemini、Grok等模型与应用平台不再列举。
 
 # 云平台
