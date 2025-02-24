@@ -49,16 +49,16 @@ GPT、Claude、Gemini、Grok等模型与应用平台不再列举。
 
 # IDE和Extensions
 
-1. **Cursor** [链接](https://www.cursor.com/)，AI code IDE，支持大部分模型。
+1. **Cursor** [链接](https://www.cursor.com/)，AI code IDE，支持大部分模型，支持自定义模型。
 
-2. **Cline** [链接](https://github.com/cline/cline)，AI code插件，支持大部分模型。
+2. **Cline** [链接](https://github.com/cline/cline)，AI code插件，支持大部分模型，支持自定义模型，可以自动进行代码读取、编辑、修改和编译等。我使用claude-3-5-sonnet测试修改了259行代码，花费0.8美元，开销较大。
 
 3. **Continue** [链接](https://github.com/continuedev/continue)，AI code插件，支持大部分模型。
 
-4. **Trae** [链接](https://www.trae.ai/)，AI code IDE，字节跳动发布的，不知道支持什么模型。
+4. **Trae** [链接](https://www.trae.ai/)，AI code IDE，字节跳动发布的，支持claude等模型。
 
 5. **Marscode** [链接](https://www.marscode.cn/)，AI code IDE和插件，支持Doubao等模型。
 
 6. **通义灵码** [链接](https://lingma.aliyun.com/)，AI code插件，阿里发布的，支持Qwen等模型。
 
-7. **Github Copilot** [链接](https://github.com/features/copilot)，AI code插件，支持一部分模型。
+7. **Github Copilot** [链接](https://github.com/features/copilot)，AI code插件，支持一部分模型，每月订阅价10美元，可以补全，可以chat，用起来不错。
