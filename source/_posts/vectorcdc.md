@@ -50,7 +50,7 @@ SS-CDC[[3]](#SS-CDC)使用AVX-512 instructions优化hash-based CDC算法，简�
 
 经过一番分析，VectorCDC决定使用AVX instructions来优化hashless CDC算法。
 
-个人思考：VectorCDC对SS-CDC的分析很准确。此外，SS-CDC在它的两个阶段内使用BitArray来记录potential boundary candidates，对较大的数据集来说，BitArray的内存开销会很大，且第二个阶段还要连续地扫描BitArray，这样会导致cache miss，降低性能。
+**个人思考**：VectorCDC对SS-CDC的分析很准确。此外，SS-CDC在它的两个阶段内使用BitArray来记录potential boundary candidates，对较大的数据集来说，BitArray的内存开销会很大，且第二个阶段还要连续地扫描BitArray，这样可能会降低性能。
 
 # VectorCDC算法
 
@@ -82,12 +82,39 @@ VectorCDC将hashless算法的过程分为两个阶段Extreme Byte Search（EBS�
 
 ![Packed Scanning](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226165749382.png)
 
+## 对AE和RAM优化
+
+对RAM的优化很简单，VectorCDC的EBS阶段代替RAM在固定窗口中找最大值的过程，RS阶段代替RAM在窗口外找大于最大值的字节的过程。
+
+![RAM优化](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226171041345.png)
+
+对AE的优化稍显复杂，因为它的固定窗口在找chunk boundary的过程中会不断地滑动，所以VectorCDC的RS阶段要不停地进行以更新最大值，而且每一个RS阶段之后都要进行一次EBS阶段。
+
+![AE优化](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226171116197.png)
+
+**个人思考**：VectorCDC的优化思路很清晰也不复杂，做到了simple but effective。
+
+此外，唯一的问题是对AE的优化没有那么直接，在只读了论文还没有看VectorCDC源码的情况下，我看到AE要进行多轮RS和EBS阶段，这毫无疑问会增加一些开销，在后文的测试中也看到对AE的优化效果并不是很好。
+
+原始的AE需要两个变量分别记录固定窗口内和窗口之前的极值，在滑动的时候只需要将新的字节和这两个变量比较。因此我觉得对于AE应该还有一些优化的空间。VectorCDC可能碍于文章页数的限制，没有详细介绍AE的优化过程。
 
 # 实验结果
 
+实验结果主要是对VectorCDC和其他CDC算法的重删率和吞吐量进行对比。下图是重删率的比较，可以看到hashless CDC算法（AE和RAM）的重删率在四个数据集下都比hash-based CDC算法低，即space savings更低。此外使用vector指令之后不影响重删率。
+
+![space savings](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226172826977.png)
+
+然后下图是吞吐量的比较，使用VectorCDC优化的VRAM吞吐量要高得多，提升很大。
+
+![Throughput1](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226173909855.png)
+
+下图是分别使用AVX-256和SSE-128 instructions的吞吐量对比，可以看到使用AVX-256 instructions的吞吐量更高，同时使用VectorCDC优化的AE吞吐量并不是很高，其中原因已在前文提到。
+
+![Throughput2](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226174043648.png)
+
 # 总结
 
-# 思考
+VectorCDC利用Vector指令加速hashless CDC算法，主要Extreme Byte Search和Range Scan阶段。VectorCDC的优化思路很清晰，实验结果也很好。这是VectorCDC的开源仓库：[VectorCDC](https://github.com/UWASL/dedup-bench)。
 
 # 参考文献
 
