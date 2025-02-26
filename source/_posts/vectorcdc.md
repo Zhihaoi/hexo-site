@@ -11,4 +11,65 @@ password: cdc-2025
 ......
 <!-- more -->
 
-# 1. Introduction
+# 前言
+
+VectorCDC[[1]](#VectorCDC)是存储顶会FAST'25年的论文，主要改进和优化了重复数据删除中的hashless Content-Defined Chunking（CDC）算法。因为我最近在做一些CDC相关的研究和工作，所以对这篇论文很感兴趣，这里记录一下我对这篇论文的理解、总结和思考。因本人水平有限，如有错误，欢迎指正。
+
+# 背景和相关知识
+
+## 数据重删阶段
+数据重删（Data deduplication）一般来讲分为以下几个阶段：
+1. Data Chunking，数据分块，将数据分割成固定大小的块，范围一般在1-64KB之间。
+2. Chunk Hashing and Comparison，分割完数据后，对每个块进行hash计算，然后比较hash值，找出重复块。这里的hash值一般使用SHA或者MD5等hash（collision-resistant）算法计算。
+3. Metadata Creation，对于重复的块，只保留一个副本，其他的块只保留元数据信息（recipe），指向重复块的位置。
+4. Metadata and Chunk Storage，将元数据和块存储到存储介质中。
+
+这四个阶段是VectorCDC文章中提到的，其他文章中对这些阶段的提法也都大差不差。数据重删最重要的是重删率，VectorCDC中用space savings来衡量重删率，space savings定义为：
+![space_savings](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226145657299.png)
+
+即重删之前的数据大小和重删之后的数据大小的比值。重删率越高，space savings越大。
+
+## 数据分块
+
+数据分块是重删过程中计算开销最大（most compute-intensive phases）的一个阶段。一般来讲目前的重删系统都使用变长分块算法即CDC算法，固定分块（Fixed-size chunking）算法不怎么用，因为它不能抵抗boundary shift，即数据的插入、删除、更新等操作会导致数据的分块发生变化，从而影响重删率。而CDC算法可以根据数据的内容来分块，因此更加灵活。
+
+CDC算法又分为hash-based CDC和hashless CDC两种，hash-based算法就是对数据流逐字节滑动一个固定大小的窗口，然后计算窗口内的数据的hash值，如果hash值和一个预先定义的值匹配（target mask），那就插入一个chunk boundary。这里的hash算法使用的是rolling hash算法，比如较著名的Rabin fingerprint算法和Gear算法[[2]](#Ddelta)，如下图。
+![Rabin and Gear](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226150518378.png)
+
+hashless CDC算法则是不使用hash算法，而是利用局部极小值/极大值来插入分块边界，这样可以减少hash计算的开销，但可能会导致更低的重删率。VectorCDC就是一种hashless CDC算法。
+
+## 使用AVX优化CDC算法
+
+SS-CDC[[3]](#SS-CDC)使用AVX-512 instructions优化hash-based CDC算法，简单来说是把chunking阶段再分为rolling hash和boundary detection两个阶段，rolling hash阶段只用来找potential boundary candidates，但是可以并行；然后boundary detection阶段再连续地对candidates进行过滤，找到real boundaries。两个阶段都可以使用AVX-512 instructions来加速。
+
+但是一些基于hash-based CDC算法的优化例如minimum chunk-size skipping就不能在SS-CDC中使用。Minimum chunk-size skipping是指每次找到一个chunk boundary后，就跳过一部分字节，然后继续找下一个chunk boundary，这样可以减少hash计算的开销。SS-CDC不能用这个优化的原因是因为SS-CDC的rolling hash阶段只是用来找potential boundary candidates，而不是real boundaries，所以不能直接跳过这部分字节。但是SS-CDC的第二个阶段可以跳过在这些字节范围内的potential boundary candidates。
+
+另外，SS-CDC使用大量的AVX scatter/gather instructions，这些指令在处理不规则的内存访问时会有很大的性能开销，所以SS-CDC的性能并不是很好。从下面的吞吐量测试图中可以看到用SS-CDC的吞吐量并没有提高太多，这里面CRC的rolling过程和Rabin类似。
+
+![SS-CDC speedups](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226152928584.png)
+
+经过一番分析，VectorCDC决定使用AVX instructions来优化hashless CDC算法。
+
+个人思考：VectorCDC对SS-CDC的分析很准确。此外，SS-CDC在它的两个阶段内使用BitArray来记录potential boundary candidates，对较大的数据集来说，BitArray的内存开销会很大，且第二个阶段还要连续地扫描BitArray，这样会导致cache miss，降低性能。
+
+# VectorCDC算法
+
+Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置找局部极小值/极大值来插入分块边界。VectorCDC的主要改进是使用AVX instructions来加速这个过程。下图是
+
+![AE](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226154338191.png)
+
+# 实验结果
+
+# 总结
+
+# 思考
+
+# 参考文献
+
+<a name="VectorCDC"></a>  
+[1] [VectorCDC: A Vectorized Content-Defined Chunking Algorithm for Data Deduplication](https://www.usenix.org/conference/fast25/presentation/udayashankar).
+<a name="Ddelta"></a> 
+[2] [Ddelta: A deduplication-inspired fast delta compression approach](https://www.sciencedirect.com/science/article/pii/S0166531614000790).
+<a name="SS-CDC"></a> 
+[3] [SS-CDC: a two-stage parallel content-defined chunking for deduplicating backup storage](https://dl.acm.org/doi/10.1145/3319647.3325834).
+

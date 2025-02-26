@@ -11,8 +11,6 @@ categories: LLM
 
 # 基于网页的问答平台
 
-<!-- more -->
-
 1. **阿里千问** [链接](https://chat.qwenlm.ai/)，支持Qwen等模型，支持Artifacts、Web Search、Image Generation、Video Generation等功能。
 
 2. **阿里通义** [链接](https://tongyi.aliyun.com/)，支持Qwen等模型，支持代码模式、深度搜索、PPT创作、指令中心等功能。
