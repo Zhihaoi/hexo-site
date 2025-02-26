@@ -54,13 +54,34 @@ SS-CDC[[3]](#SS-CDC)使用AVX-512 instructions优化hash-based CDC算法，简�
 
 # VectorCDC算法
 
-Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置找局部极小值/极大值来插入分块边界。VectorCDC的主要改进是使用AVX instructions来加速这个过程。下图是Asymmetric Extremum (AE)[[4]](#AE)算法的示例，简单来说是逐字节滑动一个固定大小的窗口，如果这个窗口前一个字节（位置为P）的值大于区间$(pre_boundary,P-1]$内所有字节的值，且不小于窗口内所有字节的值，那么就说P是一个极大值，反之亦然。这样就可以找到极大值或极小值，然后在窗口的最后一个字节处插入分块边界。
+Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置找局部极小值/极大值来插入分块边界。VectorCDC的主要改进是使用AVX instructions来加速这个过程。
+
+下图是Asymmetric Extremum (AE)[[4]](#AE)算法的示例，简单来说是逐字节滑动一个固定大小的窗口，如果这个窗口前一个字节（位置为P）的值大于区间$(pre_boundary,P-1]$内所有字节的值，且不小于窗口内所有字节的值，那么就说P是一个极大值，反之亦然。这样就可以找到极大值或极小值，然后在窗口的最后一个字节处插入分块边界。
 
 ![AE](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226154338191.png)
 
 Rapid Asymmetric Maximum Algorithm (RAM)[[5]](#RAM)的判定标准又和AE不同。下图是RAM算法的示例，RAM先在$pre_boundary+1$的位置上固定一个窗口，将这个窗口内的最大值扫描出来。然后从这个窗口下一个字节开始，找到一个大于窗口内最大值的字节，并在这个字节的位置插入分块边界。
 
 ![RAM](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226161310535.png)
+
+VectorCDC将hashless算法的过程分为两个阶段Extreme Byte Search（EBS）和Range Scan（RS），并对每一个阶段使用AVX instructions来加速。
+
+## Extreme Byte Search
+
+对于EBS阶段，VectorCDC设计了Tree-based Search方法来找到窗口内的最大值。如下图所示，第一步将所有字节打包（packed）加载入AVX-compatible m512i variables中，一个m512i variable可以载入连续的64个字节。
+
+第二步使用vector mm512_max instructions找到两个m512i variables之间的最大值，然后将这些最大值再载入一个m512i variable中。之后重复这个过程，直到到达这个搜索树的根节点，再对这个根节点的m512i variable进行扫描，找到拥有最大值的字节。
+
+![Accelerating Extreme Byte Search](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226163518851.png)
+
+## Range Scan
+
+对于RS阶段，VectorCDC设计了Packed Scanning方法。如下图所示，将最大值载入一个m512i variable中，然后将要扫描区域的64个连续的字节打包载入一个m512i variable中，然后使用mm512_cmpge instructions来比较这两个m512i variables，生成一个64-bit mask。
+
+如果mask为0，说明这64个字节中没有大于最大值的字节，需要继续扫描下一个64个字节；如果mask不为0，说明这64个字节中有大于最大值的字节，那么就在这64个字节中找到大于最大值的字节，然后插入分块边界。这个过程不影响minimum chunk-size skipping优化。
+
+![Packed Scanning](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226165749382.png)
+
 
 # 实验结果
 
