@@ -54,9 +54,13 @@ SS-CDC[[3]](#SS-CDC)使用AVX-512 instructions优化hash-based CDC算法，简�
 
 # VectorCDC算法
 
-Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置找局部极小值/极大值来插入分块边界。VectorCDC的主要改进是使用AVX instructions来加速这个过程。下图是
+Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置找局部极小值/极大值来插入分块边界。VectorCDC的主要改进是使用AVX instructions来加速这个过程。下图是Asymmetric Extremum (AE)[[4]](#AE)算法的示例，简单来说是逐字节滑动一个固定大小的窗口，如果这个窗口前一个字节（位置为P）的值大于区间$(pre_boundary,P-1]$内所有字节的值，且不小于窗口内所有字节的值，那么就说P是一个极大值，反之亦然。这样就可以找到极大值或极小值，然后在窗口的最后一个字节处插入分块边界。
 
 ![AE](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226154338191.png)
+
+Rapid Asymmetric Maximum Algorithm (RAM)[[5]](#RAM)的判定标准又和AE不同。下图是RAM算法的示例，RAM先在$pre_boundary+1$的位置上固定一个窗口，将这个窗口内的最大值扫描出来。然后从这个窗口下一个字节开始，找到一个大于窗口内最大值的字节，并在这个字节的位置插入分块边界。
+
+![RAM](https://zzh-blog-data.oss-cn-hangzhou.aliyuncs.com/img/20250226161310535.png)
 
 # 实验结果
 
@@ -72,4 +76,10 @@ Hashless CDC算法也要滑动一个窗口，然后根据这个窗口的位置�
 [2] [Ddelta: A deduplication-inspired fast delta compression approach](https://www.sciencedirect.com/science/article/pii/S0166531614000790).
 <a name="SS-CDC"></a> 
 [3] [SS-CDC: a two-stage parallel content-defined chunking for deduplicating backup storage](https://dl.acm.org/doi/10.1145/3319647.3325834).
+<a name="AE"></a> 
+[4] [A Fast Asymmetric Extremum Content Defined Chunking Algorithm for Data Deduplication in Backup Storage Systems](https://dl.acm.org/doi/10.1109/TC.2016.2595565).
+<a name="RAM"></a> 
+[5] [A new content-defined chunking algorithm for data deduplication in cloud storage](https://dl.acm.org/doi/10.1016/j.future.2017.02.013).
+
+
 
